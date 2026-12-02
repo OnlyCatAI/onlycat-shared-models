@@ -31,6 +31,24 @@ const PRODUCT_CODES: ReadonlySet<string> = new Set([DEFAULT_PRODUCT_CODE, ...MAC
 
 const DEVICE_ID_PATTERN = /^([A-Z]{2})-([0-9A-F]{12})$/;
 
+/**
+ * Setup progress shared by everyone on a device (epoch ms per milestone).
+ * The gateway starts it when the device is claimed; devices claimed before
+ * the setup guide existed have none and never show it. Updates are merged
+ * key by key, and null clears a key.
+ */
+export interface DeviceGuide {
+    startedAt?: number | null;
+    fittedAt?: number | null;
+    catsIntroSeenAt?: number | null;
+    /** "Keep it open for now" was chosen on the door rules step. */
+    rulesKeptOpenAt?: number | null;
+    /** A door policy was chosen or activated after setup started. */
+    rulesSetAt?: number | null;
+}
+
+export const DEVICE_GUIDE_KEYS = ["startedAt", "fittedAt", "catsIntroSeenAt", "rulesKeptOpenAt", "rulesSetAt"] as const;
+
 export class Device {
     deviceId: string;
     description: string | null;
@@ -56,6 +74,8 @@ export class Device {
     /** The policy the device returns to at transitPolicyRevertAt (null if it was deleted). */
     transitPolicyRevertToId: number | null;
     connectivity?: DeviceConnectivity;
+    /** Setup guide progress; null for devices without a guide. */
+    guide: DeviceGuide | null;
     [key: string]: any; // Allow any additional properties
 
     constructor(initObj: Partial<Device> & Record<string, any>) {
@@ -69,6 +89,7 @@ export class Device {
         this.transitPolicyRevertAt = initObj.transitPolicyRevertAt ?? null;
         this.transitPolicyRevertToId = initObj.transitPolicyRevertToId ?? null;
         this.connectivity = initObj.connectivity!;
+        this.guide = initObj.guide ?? null;
 
         // Assign other properties from initObj to this instance
         for (const key in initObj) {
