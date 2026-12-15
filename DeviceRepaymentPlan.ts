@@ -147,9 +147,10 @@ export class DeviceRepaymentPlan {
         this.createdAt = initObj.createdAt ? new Date(initObj.createdAt) : null;
         this.updatedAt = initObj.updatedAt ? new Date(initObj.updatedAt) : null;
 
-        // Assign other properties from initObj to this instance
+        // Assign other properties from initObj to this instance. `in` also sees the
+        // prototype's getters (payments, amountRemaining), which can't be assigned.
         for (const key in initObj) {
-            if (initObj.hasOwnProperty(key) && !this.hasOwnProperty(key)) {
+            if (initObj.hasOwnProperty(key) && !(key in this)) {
                 this[key] = initObj[key];
             }
         }
