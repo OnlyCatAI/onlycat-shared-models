@@ -9,7 +9,9 @@ export const PushNotificationRuleKeys = {
     DENY_OUTWARD: "deny.outward",
     BREACH_INWARD: "breach.inward",
     BREACH_OUTWARD: "breach.outward",
-    CONTRABAND: "contraband"
+    CONTRABAND: "contraband",
+    // A device has been offline for a while, and its return afterwards.
+    DEVICE_OFFLINE: "device.offline"
 } as const;
 
 export type PushNotificationRuleKey = typeof PushNotificationRuleKeys[keyof typeof PushNotificationRuleKeys];
@@ -53,7 +55,8 @@ export const DEFAULT_PUSH_NOTIFICATION_RULES: PushNotificationRules = {
     [PushNotificationRuleKeys.DENY_OUTWARD]: PushNotificationRuleValues.ON,
     [PushNotificationRuleKeys.BREACH_INWARD]: PushNotificationRuleValues.ON,
     [PushNotificationRuleKeys.BREACH_OUTWARD]: PushNotificationRuleValues.ON,
-    [PushNotificationRuleKeys.CONTRABAND]: PushNotificationRuleValues.CRITICAL
+    [PushNotificationRuleKeys.CONTRABAND]: PushNotificationRuleValues.CRITICAL,
+    [PushNotificationRuleKeys.DEVICE_OFFLINE]: PushNotificationRuleValues.ON
 };
 
 export const DEFAULT_PUSH_NOTIFICATION_QUIET_HOURS: PushNotificationQuietHours = {
