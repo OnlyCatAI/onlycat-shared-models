@@ -1,6 +1,8 @@
 export enum RepaymentPlanState {
     AwaitingAuthorisation = "awaiting_authorisation",
     Active = "active",
+    /** A payment was declined and Stripe is retrying it; back to active if a retry succeeds. */
+    PastDue = "past_due",
     Completed = "completed",
     Cancelled = "cancelled",
     Failed = "failed"
@@ -18,7 +20,8 @@ export const REPAYMENT_PLAN_MAX_MONTHS = 24;
 /** States in which a device's repayment plan still needs or takes money; a device may have only one. */
 export const OPEN_REPAYMENT_PLAN_STATES: readonly RepaymentPlanState[] = [
     RepaymentPlanState.AwaitingAuthorisation,
-    RepaymentPlanState.Active
+    RepaymentPlanState.Active,
+    RepaymentPlanState.PastDue
 ];
 
 export type RepaymentScheduleInput =
