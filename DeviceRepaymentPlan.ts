@@ -24,6 +24,17 @@ export const OPEN_REPAYMENT_PLAN_STATES: readonly RepaymentPlanState[] = [
     RepaymentPlanState.PastDue
 ];
 
+/**
+ * Whether an admin should act on a plan: a payment is failing (Stripe is still retrying, so a new
+ * card can save it), or the plan failed and no one has marked it followed up yet.
+ */
+export function repaymentPlanNeedsAttention(plan: Pick<DeviceRepaymentPlan, "state" | "followedUpAt">): boolean {
+    return (
+        plan.state === RepaymentPlanState.PastDue ||
+        (plan.state === RepaymentPlanState.Failed && !plan.followedUpAt)
+    );
+}
+
 export type RepaymentScheduleInput =
     | { mode: "total"; totalAmount: number; months: number }
     | { mode: "monthly"; monthlyAmount: number; months: number };
@@ -123,6 +134,9 @@ export class DeviceRepaymentPlan {
     stripeScheduleId: string | null;
     notes: string | null;
     changeUserId: number | null;
+    /** When an admin marked a failed plan as followed up with the customer. */
+    followedUpAt: Date | null;
+    followedUpUserId: number | null;
     createdAt: Date | null;
     updatedAt: Date | null;
     [key: string]: any; // Allow any additional properties
@@ -144,6 +158,8 @@ export class DeviceRepaymentPlan {
         this.stripeScheduleId = initObj.stripeScheduleId || null;
         this.notes = initObj.notes || null;
         this.changeUserId = initObj.changeUserId ?? null;
+        this.followedUpAt = initObj.followedUpAt ? new Date(initObj.followedUpAt) : null;
+        this.followedUpUserId = initObj.followedUpUserId ?? null;
         this.createdAt = initObj.createdAt ? new Date(initObj.createdAt) : null;
         this.updatedAt = initObj.updatedAt ? new Date(initObj.updatedAt) : null;
 
