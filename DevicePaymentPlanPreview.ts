@@ -10,6 +10,26 @@ export interface DevicePaymentPlanLineItem {
     type: DevicePaymentPlanLineItemType;
 }
 
+export interface ArrearsSpreadOption {
+    months: number;
+    /** Charged for spreading the amount owed, in pence. Included in the monthly amounts. */
+    fee: number;
+    /** Added to each monthly bill, in pence. */
+    monthlyAmount: number;
+    /** Added to the last of those bills, in pence; carries any remainder. */
+    finalAmount: number;
+}
+
+/** Money owed for past service, which the customer can pay now or spread over monthly bills. */
+export interface DevicePaymentPlanArrears {
+    /** In pence. Also included in lineItems, as proration. */
+    amount: number;
+    currency: string;
+    /** Days of past service the amount covers. */
+    days: number;
+    spreadOptions: ArrearsSpreadOption[];
+}
+
 export class DevicePaymentPlanPreview {
     invoice: Stripe.Invoice;
     lineItems: DevicePaymentPlanLineItem[];
@@ -25,6 +45,8 @@ export class DevicePaymentPlanPreview {
     yearsSubscribed?: number;
     /** The Stripe product ID backing the discounted lifetime price, reused so the checkout session charges the same amount. Only set when a lifetime discount applies. */
     lifetimeDiscountProductId?: string;
+    /** Only set when the customer may spread what they owe over monthly bills. */
+    arrears?: DevicePaymentPlanArrears;
 
     constructor(initObj: {
         invoice: Stripe.Invoice;
@@ -37,6 +59,7 @@ export class DevicePaymentPlanPreview {
         discountAmount?: number;
         yearsSubscribed?: number;
         lifetimeDiscountProductId?: string;
+        arrears?: DevicePaymentPlanArrears;
     }) {
         this.invoice = initObj.invoice;
         this.lineItems = initObj.lineItems || [];
@@ -48,6 +71,7 @@ export class DevicePaymentPlanPreview {
         this.discountAmount = initObj.discountAmount;
         this.yearsSubscribed = initObj.yearsSubscribed;
         this.lifetimeDiscountProductId = initObj.lifetimeDiscountProductId;
+        this.arrears = initObj.arrears;
     }
 
     /**
